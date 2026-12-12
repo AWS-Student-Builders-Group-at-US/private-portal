@@ -17,6 +17,9 @@ export type CalendarEntry = {
   meet_url: string | null;
   // Video call link of a group meeting (null when none or hidden).
   meeting_url: string | null;
+  // Group meetings: Google invitation by email / shared iCal calendar.
+  send_invites: boolean;
+  in_shared_calendar: boolean;
   // The signed-in member owns the entry.
   is_own: boolean;
 };

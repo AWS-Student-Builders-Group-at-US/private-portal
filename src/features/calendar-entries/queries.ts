@@ -27,6 +27,9 @@ export async function listCalendarEntries(from: Date, to: Date): Promise<Calenda
     visibility: row.visibility === "busy" ? "busy" : "details",
     is_group_meeting: row.is_group_meeting === true,
     is_own: row.is_own === true,
+    // Absent before the delivery-options migration: both default to on.
+    send_invites: row.send_invites !== false,
+    in_shared_calendar: row.in_shared_calendar !== false,
     meet_url: typeof row.meet_url === "string" && row.meet_url ? row.meet_url : null,
     // Absent before the meeting_organizers migration is applied.
     meeting_url: typeof row.meeting_url === "string" ? row.meeting_url : null,

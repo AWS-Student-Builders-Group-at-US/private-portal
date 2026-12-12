@@ -45,7 +45,21 @@ export const entryFormSchema = z
     visibility: z.enum(ENTRY_VISIBILITIES, "Elige qué ven los demás."),
     // Checkbox: present ("on") when checked.
     is_group_meeting: z.string().optional(),
+    // Checkboxes of group meetings: how it reaches people (Google invitation
+    // by email, and/or the shared iCal calendar). At least one is required.
+    send_invites: z.string().optional(),
+    in_shared_calendar: z.string().optional(),
   })
+  .refine(
+    (entry) =>
+      entry.is_group_meeting === undefined ||
+      entry.send_invites !== undefined ||
+      entry.in_shared_calendar !== undefined,
+    {
+      message: "Elige al menos una forma de avisar: correo o calendario compartido.",
+      path: ["send_invites"],
+    },
+  )
   .refine((entry) => entry.end_time > entry.start_time, {
     message: "La hora de fin debe ser posterior a la de inicio.",
     path: ["end_time"],
@@ -61,7 +75,13 @@ export const entryFormSchema = z
       is_group_meeting: groupMeeting,
       // Only sent for group meetings, so personal entries keep saving even
       // where the meeting_url column does not exist yet.
-      ...(groupMeeting ? { meeting_url: entry.meeting_url ? entry.meeting_url : null } : {}),
+      ...(groupMeeting
+        ? {
+            meeting_url: entry.meeting_url ? entry.meeting_url : null,
+            send_invites: entry.send_invites !== undefined,
+            in_shared_calendar: entry.in_shared_calendar !== undefined,
+          }
+        : {}),
     };
   });
 

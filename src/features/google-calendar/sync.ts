@@ -25,7 +25,7 @@ function adminStore(): SyncStore {
     async getEntry(id) {
       const { data, error } = await admin
         .from("calendar_entries")
-        .select("id, title, notes, starts_at, ends_at, is_group_meeting, google_event_id, meet_url")
+        .select("id, title, notes, starts_at, ends_at, is_group_meeting, send_invites, google_event_id, meet_url")
         .eq("id", id)
         .maybeSingle();
       if (error) throw new Error("Could not read the calendar entry.");

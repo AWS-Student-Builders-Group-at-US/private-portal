@@ -47,15 +47,20 @@ describe("buildEventBody", () => {
 
 describe("planSync", () => {
   it("creates when it is a group meeting without a Google event", () => {
-    expect(planSync({ isGroupMeeting: true, googleEventId: null })).toBe("create");
+    expect(planSync({ isGroupMeeting: true, sendInvites: true, googleEventId: null })).toBe("create");
   });
   it("updates when it is a group meeting with a Google event", () => {
-    expect(planSync({ isGroupMeeting: true, googleEventId: "g1" })).toBe("update");
+    expect(planSync({ isGroupMeeting: true, sendInvites: true, googleEventId: "g1" })).toBe("update");
   });
   it("deletes when the flag is off but a Google event exists", () => {
-    expect(planSync({ isGroupMeeting: false, googleEventId: "g1" })).toBe("delete");
+    expect(planSync({ isGroupMeeting: false, sendInvites: true, googleEventId: "g1" })).toBe("delete");
   });
   it("does nothing for a plain entry", () => {
-    expect(planSync({ isGroupMeeting: false, googleEventId: null })).toBe("none");
+    expect(planSync({ isGroupMeeting: false, sendInvites: true, googleEventId: null })).toBe("none");
+  });
+
+  it("cancels or skips Google when invitations are switched off", () => {
+    expect(planSync({ isGroupMeeting: true, sendInvites: false, googleEventId: "g1" })).toBe("delete");
+    expect(planSync({ isGroupMeeting: true, sendInvites: false, googleEventId: null })).toBe("none");
   });
 });
