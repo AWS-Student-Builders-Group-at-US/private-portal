@@ -36,7 +36,8 @@ Guidance for humans and coding agents working on this repository.
   membership check), the daily maintenance cron (`src/app/api/cron/diario`, authorized by
   `CRON_SECRET`, including the outgoing email reminders in `src/features/reminders/send.ts`) and the Zernio sync of posts and their insights (`src/features/zernio`: the signed webhook
   `src/app/api/webhooks/zernio`, the cron fallback and the member-only "Sincronizar ahora"
-  action) and the common account sync (`src/features/members/common-account.ts`, from the cron
+  action), the group-meeting Google Calendar sync (`src/features/google-calendar/sync.ts`: members'
+  emails and the entry's server-owned `meet_url` / `google_event_id`) and the common account sync (`src/features/members/common-account.ts`, from the cron
   and the member-only Ajustes render) may use that client. Keep this list in sync with the
   comment in `admin.ts`.
 - Zernio secrets (`ZERNIO_API_KEY`, `ZERNIO_WEBHOOK_SECRET`) are server-only; only
@@ -45,6 +46,10 @@ Guidance for humans and coding agents working on this repository.
   `src/features/emails/mailer.ts` (SMTP, also used by the email reminders) and `src/features/inbox` (read-only IMAP) read them;
   `src/features/members/common-account.ts` reads only the address. Never log credentials,
   recipient lists, addresses or message content.
+- Google Calendar credentials (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`,
+  `GOOGLE_CALENDAR_REFRESH_TOKEN`) are server-only and only `src/features/google-calendar` reads them
+  (Meet events of group meetings, created as the common account). Never log tokens, attendee emails or
+  response bodies.
 - The inbox (`/panel/correo`) is read-only: open INBOX with `readOnly` (EXAMINE), fetch bodies with
   BODY.PEEK, never move, delete, flag or send, and never store emails. Outgoing email reminders
   (tasks ticked "Recordarme por correo" and `public.reminders`) only store what was sent
