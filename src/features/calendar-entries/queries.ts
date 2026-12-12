@@ -13,7 +13,15 @@ export async function listCalendarEntries(from: Date, to: Date): Promise<Calenda
     p_from: from.toISOString(),
     p_to: to.toISOString(),
   });
-  if (error || !Array.isArray(data)) return [];
+  if (error) {
+    // Code and message only (no rows); lets the logs explain an empty calendar.
+    console.error("[calendar-entries] list_calendar_entries failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return [];
+  }
+  if (!Array.isArray(data)) return [];
   return (data as CalendarEntry[]).map((row) => ({
     ...row,
     visibility: row.visibility === "busy" ? "busy" : "details",
