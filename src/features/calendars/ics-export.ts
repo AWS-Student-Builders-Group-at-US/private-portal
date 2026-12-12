@@ -21,6 +21,8 @@ export type GroupMeeting = {
   id: string;
   title: string;
   notes: string | null;
+  // Google Meet link, when the meeting has one.
+  meet_url?: string | null;
   starts_at: string;
   ends_at: string;
   created_at?: string | null;
@@ -150,7 +152,14 @@ export function buildTeamCalendar(
       `SUMMARY:${escapeText(meeting.title)}`,
       ...revisionLines(meeting),
     );
-    if (meeting.notes) lines.push(`DESCRIPTION:${escapeText(meeting.notes)}`);
+    const description = [
+      meeting.notes,
+      meeting.meet_url ? `Google Meet: ${meeting.meet_url}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    if (description) lines.push(`DESCRIPTION:${escapeText(description)}`);
+    if (meeting.meet_url) lines.push(`URL:${meeting.meet_url}`);
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");

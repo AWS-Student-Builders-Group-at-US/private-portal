@@ -41,7 +41,8 @@ export function EntryForm({
   const end = entry ? utcIsoToMadridLocal(entry.ends_at) : null;
 
   useEffect(() => {
-    if (state.ok) onDone();
+    // With a warning the form stays open so the member can read it.
+    if (state.ok && !state.warning) onDone();
   }, [state, onDone]);
 
   return (
@@ -192,8 +193,13 @@ export function EntryForm({
           {pending ? "Guardando…" : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
-          Cancelar
+          {state.ok ? "Cerrar" : "Cancelar"}
         </Button>
+        {state.ok && state.warning && (
+          <p className="text-sm text-amber-700 dark:text-amber-400" role="status">
+            {state.warning}
+          </p>
+        )}
         {state.message && (
           <p className="text-sm text-destructive" role="alert">
             {state.message}

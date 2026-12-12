@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   // the feed working with the events alone.
   const { data: meetings } = await admin
     .from("calendar_entries")
-    .select("id, title, notes, starts_at, ends_at, created_at, updated_at")
+    .select("id, title, notes, meet_url, starts_at, ends_at, created_at, updated_at")
     .eq("is_group_meeting", true)
     .gte("starts_at", since.toISOString())
     .order("starts_at", { ascending: true });

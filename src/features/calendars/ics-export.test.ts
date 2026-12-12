@@ -211,3 +211,44 @@ describe("sequenceFrom", () => {
     expect(sequenceFrom("bad", "2026-06-01T09:00:00Z")).toBe(0);
   });
 });
+
+describe("buildTeamCalendar group meeting with a Meet link", () => {
+  const meeting = {
+    id: "44444444-4444-4444-8444-444444444444",
+    title: "Sync",
+    notes: "Orden del día",
+    starts_at: "2026-07-16T16:00:00Z",
+    ends_at: "2026-07-16T17:00:00Z",
+  };
+  const build = (meet_url: string | null) =>
+    buildTeamCalendar([], {
+      now: new Date("2026-07-01T00:00:00Z"),
+      domain: "app.example.com",
+      groupMeetings: [{ ...meeting, meet_url }],
+    })
+      .replace(/\r\n /g, "") // unfold long lines
+      .split("\r\n");
+
+  it("adds the link as URL and in the description", () => {
+    const lines = build("https://meet.google.com/abc-defg-hij");
+    expect(lines).toContain("URL:https://meet.google.com/abc-defg-hij");
+    expect(lines).toContain(
+      "DESCRIPTION:Orden del día\\n\\nGoogle Meet: https://meet.google.com/abc-defg-hij",
+    );
+  });
+
+  it("describes only the link when there are no notes", () => {
+    const lines = buildTeamCalendar([], {
+      now: new Date("2026-07-01T00:00:00Z"),
+      domain: "app.example.com",
+      groupMeetings: [{ ...meeting, notes: null, meet_url: "https://meet.google.com/x" }],
+    }).split("\r\n");
+    expect(lines).toContain("DESCRIPTION:Google Meet: https://meet.google.com/x");
+  });
+
+  it("keeps the old output without a link", () => {
+    const lines = build(null);
+    expect(lines.some((l) => l.startsWith("URL:"))).toBe(false);
+    expect(lines).toContain("DESCRIPTION:Orden del día");
+  });
+});
