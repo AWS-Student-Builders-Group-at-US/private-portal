@@ -23,6 +23,8 @@ export type GroupMeeting = {
   notes: string | null;
   // Google Meet link, when the meeting has one.
   meet_url?: string | null;
+  // Video call link (http/https, checked by the database).
+  meeting_url?: string | null;
   starts_at: string;
   ends_at: string;
   created_at?: string | null;
@@ -153,13 +155,18 @@ export function buildTeamCalendar(
       ...revisionLines(meeting),
     );
     const description = [
+      meeting.meeting_url && `Enlace de la reunión: ${meeting.meeting_url}`,
+      meeting.meet_url && `Google Meet: ${meeting.meet_url}`,
       meeting.notes,
-      meeting.meet_url ? `Google Meet: ${meeting.meet_url}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-    if (description) lines.push(`DESCRIPTION:${escapeText(description)}`);
-    if (meeting.meet_url) lines.push(`URL:${meeting.meet_url}`);
+    ].filter(Boolean);
+    if (description.length > 0) {
+      lines.push(`DESCRIPTION:${escapeText(description.join("\n\n"))}`);
+    }
+    const link = meeting.meet_url ?? meeting.meeting_url;
+    if (link) {
+      lines.push(`LOCATION:${escapeText(link)}`);
+      lines.push(`URL:${link}`);
+    }
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");

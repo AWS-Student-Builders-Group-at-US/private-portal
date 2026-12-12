@@ -14,6 +14,7 @@ const entry = (overrides: Partial<CalendarEntry>): CalendarEntry => ({
   visibility: "details",
   is_group_meeting: false,
   meet_url: null,
+  meeting_url: null,
   is_own: false,
   ...overrides,
 });

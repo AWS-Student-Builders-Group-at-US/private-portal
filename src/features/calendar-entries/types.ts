@@ -15,6 +15,8 @@ export type CalendarEntry = {
   is_group_meeting: boolean;
   // Google Meet link of a group meeting, when Google created one.
   meet_url: string | null;
+  // Video call link of a group meeting (null when none or hidden).
+  meeting_url: string | null;
   // The signed-in member owns the entry.
   is_own: boolean;
 };

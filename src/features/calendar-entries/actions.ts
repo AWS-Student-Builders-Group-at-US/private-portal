@@ -10,9 +10,19 @@ import { entryFormSchema } from "./schema";
 import type { EntryFormState } from "./types";
 
 // Every action runs with the user's session; RLS only lets members write
-// their own calendar entries.
+// their own calendar entries, and meeting organizers manage group meetings.
 
 const CALENDAR_PATH = "/panel/calendario";
+const NOT_ORGANIZER =
+  "Solo la cuenta común y las personas autorizadas en Ajustes pueden programar reuniones del grupo.";
+
+// The trigger on calendar_entries raises 'not_meeting_organizer' (42501).
+function saveError(error: { code?: string; message?: string }) {
+  if (error.code === "42501" || error.message?.includes("not_meeting_organizer")) {
+    return { message: NOT_ORGANIZER };
+  }
+  return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
+}
 
 function formValues(formData: FormData) {
   const values: Record<string, string> = {};
@@ -46,7 +56,8 @@ export async function createCalendarEntry(
     .insert({ ...parsed.data, member_email: email })
     .select("id")
     .single();
-  if (error || !data) return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
+  if (error) return saveError(error);
+  if (!data) return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
   // Group meetings get a Google Calendar event with a Meet link; a failure
   // never undoes the saved entry.
   const warning = parsed.data.is_group_meeting ? await syncMeetingEvent(data.id) : null;
@@ -68,9 +79,8 @@ export async function updateCalendarEntry(
     .update(parsed.data)
     .eq("id", id)
     .select("id");
-  if (error || !data?.length) {
-    return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
-  }
+  if (error) return saveError(error);
+  if (!data?.length) return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
   // Edits update the event; turning the flag off cancels it, turning it on
   // creates it (the entry decides, see planSync).
   const warning = await syncMeetingEvent(id);
