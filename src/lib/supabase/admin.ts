@@ -22,6 +22,9 @@ import { getSupabaseEnv } from "./env";
 // - Common account sync (src/features/members/common-account.ts): writes
 //   GMAIL_USER into public.private_settings from the daily cron and the
 //   member-only Ajustes render; members cannot read or write that table.
+// - Group-meeting Google sync (src/features/google-calendar/sync.ts): reads
+//   member emails and the entry's Google columns, and writes meet_url and
+//   google_event_id (server-owned; members cannot update them).
 // Never expose the key (no NEXT_PUBLIC_). Create one per request, inside
 // functions.
 export function createAdminClient() {

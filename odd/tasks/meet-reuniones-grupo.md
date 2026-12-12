@@ -25,11 +25,11 @@ Single inline writer (sub-session): files are tightly coupled and small; no extr
 
 ## Tasks
 
-- [ ] M1 Migration: `meet_url`, `google_event_id` on `calendar_entries`; `list_calendar_entries()` exposes `meet_url`.
-- [ ] M2 Pure logic + tests: config reader, attendees, event payload, sync decision, Google REST client (mocked fetch).
-- [ ] M3 Server orchestration (`sync.ts`) wired into create/update/delete actions; warning state in the form.
-- [ ] M4 UI (Meet link in group meetings list) + iCal (URL/description) + tests.
-- [ ] M5 Setup script `scripts/google-calendar-auth.mjs`, `env.example`, README section, AGENTS.md/admin.ts lists.
+- [x] M1 Migration: `meet_url`, `google_event_id` on `calendar_entries`; `list_calendar_entries()` exposes `meet_url`.
+- [x] M2 Pure logic + tests: config reader, attendees, event payload, sync decision, Google REST client (mocked fetch).
+- [x] M3 Server orchestration (`sync.ts`) wired into create/update/delete actions; warning state in the form.
+- [x] M4 UI (Meet link in group meetings list) + iCal (URL/description) + tests.
+- [x] M5 Setup script `scripts/google-calendar-auth.mjs`, `env.example`, README section, admin.ts list. Pending for the user: add the Google Calendar lines to the AGENTS.md security rules (edit was blocked in this session).
 
 ## Acceptance criteria
 
