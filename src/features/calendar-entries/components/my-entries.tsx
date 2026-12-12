@@ -143,6 +143,17 @@ export function EntryRow({
             "Los demás ven el título y las notas"
           )}
         </p>
+        {entry.is_group_meeting && entry.meet_url && (
+          <a
+            href={entry.meet_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-fit items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <Video aria-hidden className="size-4" />
+            Unirse con Google Meet
+          </a>
+        )}
         {entry.is_group_meeting && entry.meeting_url && (
           <a
             href={entry.meeting_url}

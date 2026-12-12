@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/features/events/types";
 import { getCurrentMember } from "@/lib/auth/member";
+import { cancelMeetingEvent, syncMeetingEvent } from "@/features/google-calendar/sync";
 import { entryFormSchema } from "./schema";
 import type { EntryFormState } from "./types";
 
@@ -50,12 +51,18 @@ export async function createCalendarEntry(
   if (!parsed.data) return parsed.state;
   const { email } = await getCurrentMember();
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("calendar_entries")
-    .insert({ ...parsed.data, member_email: email });
+    .insert({ ...parsed.data, member_email: email })
+    .select("id")
+    .single();
   if (error) return saveError(error);
+  if (!data) return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
+  // Group meetings get a Google Calendar event with a Meet link; a failure
+  // never undoes the saved entry.
+  const warning = parsed.data.is_group_meeting ? await syncMeetingEvent(data.id) : null;
   revalidatePath(CALENDAR_PATH);
-  return { ok: true };
+  return { ok: true, ...(warning ? { warning } : {}) };
 }
 
 export async function updateCalendarEntry(
@@ -74,8 +81,11 @@ export async function updateCalendarEntry(
     .select("id");
   if (error) return saveError(error);
   if (!data?.length) return { message: "No se pudo guardar la entrada. Inténtalo de nuevo." };
+  // Edits update the event; turning the flag off cancels it, turning it on
+  // creates it (the entry decides, see planSync).
+  const warning = await syncMeetingEvent(id);
   revalidatePath(CALENDAR_PATH);
-  return { ok: true };
+  return { ok: true, ...(warning ? { warning } : {}) };
 }
 
 export async function deleteCalendarEntry(id: string): Promise<ActionResult> {
@@ -83,6 +93,12 @@ export async function deleteCalendarEntry(id: string): Promise<ActionResult> {
     return { ok: false, message: "Entrada no encontrada." };
   }
   const supabase = await createClient();
+  // Own rows only (RLS): proves ownership before the Google event is touched.
+  const { data: own } = await supabase
+    .from("calendar_entries")
+    .select("google_event_id")
+    .eq("id", id)
+    .maybeSingle();
   const { data, error } = await supabase
     .from("calendar_entries")
     .delete()
@@ -91,6 +107,7 @@ export async function deleteCalendarEntry(id: string): Promise<ActionResult> {
   if (error || !data?.length) {
     return { ok: false, message: "No se pudo eliminar la entrada." };
   }
+  await cancelMeetingEvent(own?.google_event_id ?? null);
   revalidatePath(CALENDAR_PATH);
   return { ok: true };
 }

@@ -21,6 +21,8 @@ export type GroupMeeting = {
   id: string;
   title: string;
   notes: string | null;
+  // Google Meet link, when the meeting has one.
+  meet_url?: string | null;
   // Video call link (http/https, checked by the database).
   meeting_url?: string | null;
   starts_at: string;
@@ -154,14 +156,16 @@ export function buildTeamCalendar(
     );
     const description = [
       meeting.meeting_url && `Enlace de la reunión: ${meeting.meeting_url}`,
+      meeting.meet_url && `Google Meet: ${meeting.meet_url}`,
       meeting.notes,
     ].filter(Boolean);
     if (description.length > 0) {
       lines.push(`DESCRIPTION:${escapeText(description.join("\n\n"))}`);
     }
-    if (meeting.meeting_url) {
-      lines.push(`LOCATION:${escapeText(meeting.meeting_url)}`);
-      lines.push(`URL:${meeting.meeting_url}`);
+    const link = meeting.meet_url ?? meeting.meeting_url;
+    if (link) {
+      lines.push(`LOCATION:${escapeText(link)}`);
+      lines.push(`URL:${link}`);
     }
     lines.push("END:VEVENT");
   }

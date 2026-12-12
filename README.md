@@ -159,6 +159,30 @@ The folder is chosen in **Ajustes → Carpeta de Drive (Recursos)** (stored in
 6. Redeploy, then paste the folder link (`https://drive.google.com/drive/folders/<id>`) in
    Ajustes. The card shows whether the service account can read it.
 
+## Google Meet for group meetings
+
+When a member creates a group meeting in `/panel/calendario` (Equipo → «Programar reunión»), the server
+creates an event in the common account's Google Calendar (the Gmail in `GMAIL_USER`) with a Google Meet
+link and invites every member listed in Ajustes. Editing the meeting updates the event; deleting it, or
+turning off "group meeting", cancels it. The Meet link shows in the meetings list and in the shared iCal
+feed. Without the variables below the feature is off and meetings save as before; if Google fails the
+meeting is still saved and a warning is shown. The code lives in `src/features/google-calendar` (plain
+`fetch`, server-only).
+
+One-time setup:
+
+1. In Google Cloud Console (the group's project) enable the **Google Calendar API**.
+2. *APIs & Services → OAuth consent screen*: user type External. While the app is in *Testing*, add the
+   common account as a **test user** (refresh tokens of Testing apps expire after 7 days, so use
+   **Publish app** for a permanent token; the sensitive scope shows an "unverified app" warning that the
+   common account can accept).
+3. *Credentials → Create credentials → OAuth client ID*, type **Desktop app**. Copy the client ID and secret.
+4. Run the helper and sign in with the **common account**:
+   `GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... npm run google:calendar-auth`
+   Open the printed URL, accept, and copy the printed `GOOGLE_CALENDAR_REFRESH_TOKEN`.
+5. Set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and `GOOGLE_CALENDAR_REFRESH_TOKEN` in
+   `.env.local` and in Vercel, then redeploy. Never commit them.
+
 ## Community emails
 
 From an event page, members send an announcement to everyone whose most recent check-in has the
