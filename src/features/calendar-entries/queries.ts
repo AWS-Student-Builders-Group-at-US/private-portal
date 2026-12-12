@@ -19,5 +19,6 @@ export async function listCalendarEntries(from: Date, to: Date): Promise<Calenda
     visibility: row.visibility === "busy" ? "busy" : "details",
     is_group_meeting: row.is_group_meeting === true,
     is_own: row.is_own === true,
+    meet_url: typeof row.meet_url === "string" && row.meet_url ? row.meet_url : null,
   }));
 }

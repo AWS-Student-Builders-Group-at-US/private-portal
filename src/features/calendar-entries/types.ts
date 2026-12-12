@@ -13,6 +13,8 @@ export type CalendarEntry = {
   ends_at: string;
   visibility: EntryVisibility;
   is_group_meeting: boolean;
+  // Google Meet link of a group meeting, when Google created one.
+  meet_url: string | null;
   // The signed-in member owns the entry.
   is_own: boolean;
 };
@@ -21,4 +23,6 @@ export type EntryFormState = {
   message?: string;
   fieldErrors?: Partial<Record<string, string[]>>;
   ok?: boolean;
+  // The entry was saved but the Google Meet sync failed (non-blocking).
+  warning?: string;
 };

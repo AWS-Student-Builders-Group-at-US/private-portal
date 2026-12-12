@@ -2,7 +2,8 @@
 --
 -- Both columns are written only by the server with the secret key after it
 -- creates the Google Calendar event (members have no UPDATE grant on them, so
--- they cannot forge a link). `google_event_id` is never exposed to members;
+-- they cannot forge a link). `google_event_id` is not returned by the function (the owner can still
+-- read it on their own row through the existing select policy);
 -- `meet_url` is returned by public.list_calendar_entries().
 --
 -- Backward compatible: nullable columns, and the function gains one trailing
