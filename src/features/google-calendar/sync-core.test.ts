@@ -8,6 +8,7 @@ const base: EntryRow = {
   starts_at: "2026-12-14T17:00:00.000Z",
   ends_at: "2026-12-14T18:00:00.000Z",
   is_group_meeting: true,
+  send_invites: true,
   google_event_id: null,
   meet_url: null,
 };
@@ -79,5 +80,12 @@ describe("syncEntry", () => {
     vi.mocked(api.createEvent).mockRejectedValue(new Error("boom"));
     await expect(run()).rejects.toThrow("boom");
     expect(store.saveGoogleLink).not.toHaveBeenCalled();
+  });
+
+  it("cancels the event when invitations are switched off", async () => {
+    const { store, api, run } = setup({ ...base, send_invites: false, google_event_id: "g1" });
+    await run();
+    expect(api.deleteEvent).toHaveBeenCalledWith("g1");
+    expect(store.saveGoogleLink).toHaveBeenCalledWith("e1", null);
   });
 });

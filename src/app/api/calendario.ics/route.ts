@@ -43,16 +43,24 @@ export async function GET(request: NextRequest) {
   // A failed read (e.g. before the calendar_entries migration runs) keeps
   // the feed working with the events alone; without the meeting_url column
   // (before the meeting_organizers migration) it retries without the links.
-  const readMeetings = (columns: string) =>
-    admin
+  const readMeetings = (columns: string, onlySharedCalendar: boolean) => {
+    const query = admin
       .from("calendar_entries")
       .select(columns)
       .eq("is_group_meeting", true)
-      .gte("starts_at", since.toISOString())
-      .order("starts_at", { ascending: true });
+      .gte("starts_at", since.toISOString());
+    return (onlySharedCalendar ? query.eq("in_shared_calendar", true) : query).order("starts_at", {
+      ascending: true,
+    });
+  };
   const columns = "id, title, notes, starts_at, ends_at, created_at, updated_at";
-  const withLink = await readMeetings(`${columns}, meeting_url, meet_url`);
-  const meetings = withLink.error ? (await readMeetings(columns)).data : withLink.data;
+  // Meetings switched off for the shared calendar (in_shared_calendar = false)
+  // are left out; before that column exists the filtered read fails and the
+  // feed keeps listing every group meeting.
+  const linked = `${columns}, meeting_url, meet_url`;
+  const first = await readMeetings(linked, true);
+  const second = first.error ? await readMeetings(linked, false) : first;
+  const meetings = second.error ? (await readMeetings(columns, false)).data : second.data;
 
   const body = buildTeamCalendar(events as ExportEvent[], {
     now,

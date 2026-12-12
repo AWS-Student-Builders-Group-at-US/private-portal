@@ -11,6 +11,7 @@ export type EntryRow = {
   starts_at: string;
   ends_at: string;
   is_group_meeting: boolean;
+  send_invites: boolean;
   google_event_id: string | null;
   meet_url: string | null;
 };
@@ -47,6 +48,7 @@ export async function syncEntry({
   if (!entry) return;
   const action = planSync({
     isGroupMeeting: entry.is_group_meeting,
+    sendInvites: entry.send_invites,
     googleEventId: entry.google_event_id,
   });
   if (action === "none") return;

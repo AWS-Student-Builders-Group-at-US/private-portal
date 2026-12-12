@@ -21,12 +21,14 @@ export function GroupMeetings({
   defaultDate,
   canSchedule,
   defaultMeetingUrl,
+  googleMeet,
 }: {
   meetings: CalendarEntry[];
   authors: Record<string, string>;
   defaultDate: string;
   canSchedule: boolean;
   defaultMeetingUrl: string | null;
+  googleMeet: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const close = useCallback(() => setAdding(false), []);
@@ -51,6 +53,7 @@ export function GroupMeetings({
           meetingOnly
           canSchedule
           defaultMeetingUrl={defaultMeetingUrl}
+          googleMeet={googleMeet}
           onDone={close}
           onCancel={close}
         />
@@ -58,7 +61,7 @@ export function GroupMeetings({
       {meetings.length === 0 ? (
         <EmptyState>
           {canSchedule
-            ? "No hay reuniones del grupo esta semana. Con «Programar reunión» creas una que verá todo el equipo, aquí y en el calendario compartido."
+            ? "No hay reuniones del grupo esta semana. Con «Programar reunión» creas una que verá todo el equipo, y eliges si se avisa por correo (invitación de Google Meet), por el calendario compartido, o por ambos."
             : "No hay reuniones del grupo esta semana."}
         </EmptyState>
       ) : (
@@ -74,6 +77,7 @@ export function GroupMeetings({
               }
               meetingOnly
               canSchedule={canSchedule}
+              googleMeet={googleMeet}
             />
           ))}
         </ShowMore>

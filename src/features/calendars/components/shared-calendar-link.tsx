@@ -11,16 +11,19 @@ export const SHARED_CALENDAR_ANCHOR = "calendario-compartido";
 export function SharedCalendarLink({ url }: { url: string }) {
   const webcalUrl = url.replace(/^https?:\/\//, "webcal://");
   return (
-    <section
-      id={SHARED_CALENDAR_ANCHOR}
-      className="flex max-w-xl scroll-mt-4 flex-col gap-4 border-t pt-6"
-    >
-      <h2 className="text-lg font-semibold">Calendario compartido «{GROUP_CALENDAR_NAME}»</h2>
+    <details id={SHARED_CALENDAR_ANCHOR} className="group max-w-xl scroll-mt-4 border-t pt-6">
+      <summary className="cursor-pointer list-none text-lg font-semibold outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        Calendario compartido «{GROUP_CALENDAR_NAME}»
+        <span className="ml-2 text-sm font-normal text-muted-foreground group-open:hidden">
+          (mostrar)
+        </span>
+      </summary>
+      <div className="mt-4 flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
         Añade este enlace a tu app de calendario para ver los eventos del equipo y las reuniones
         del grupo. Es de solo lectura: lo ves en tu calendario, pero las reuniones se programan,
-        cambian o eliminan aquí, y los cambios llegan solos. Las entradas personales nunca
-        aparecen. El enlace es personal: no lo compartas.
+        cambian o eliminan aquí, y los cambios llegan solos. Solo salen las reuniones marcadas para el
+        calendario compartido; las entradas personales nunca aparecen. El enlace es personal: no lo compartas.
       </p>
       <ExportLink url={url} />
       <div>
@@ -59,6 +62,7 @@ export function SharedCalendarLink({ url }: { url: string }) {
           </ol>
         </div>
       </div>
-    </section>
+      </div>
+    </details>
   );
 }

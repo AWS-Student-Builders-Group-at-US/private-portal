@@ -25,6 +25,7 @@ export function EntryForm({
   meetingOnly = false,
   canSchedule = false,
   defaultMeetingUrl,
+  googleMeet = false,
   onDone,
   onCancel,
 }: {
@@ -36,6 +37,8 @@ export function EntryForm({
   meetingOnly?: boolean;
   canSchedule?: boolean;
   defaultMeetingUrl?: string | null;
+  // Google creates the Meet link, so the manual link field is hidden.
+  googleMeet?: boolean;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -69,6 +72,39 @@ export function EntryForm({
       />
       <FieldErrors errors={errors("meeting_url")} />
     </div>
+  );
+
+  const deliveryOptions = (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1 text-sm font-medium">¿Cómo se avisa al equipo?</legend>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="send_invites"
+          defaultChecked={entry?.send_invites ?? true}
+          className="mt-0.5 size-4"
+        />
+        <span>
+          Enviar invitación por correo{" "}
+          <span className="text-muted-foreground">
+            (con enlace de Google Meet y respuesta Sí / No / Quizás)
+          </span>
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="in_shared_calendar"
+          defaultChecked={entry?.in_shared_calendar ?? true}
+          className="mt-0.5 size-4"
+        />
+        <span>
+          Mostrar en el calendario compartido{" "}
+          <span className="text-muted-foreground">(suscripción iCal, solo lectura)</span>
+        </span>
+      </label>
+      <FieldErrors errors={errors("send_invites")} />
+    </fieldset>
   );
 
   return (
@@ -161,12 +197,12 @@ export function EntryForm({
       </div>
       {meetingOnly ? (
         <>
-          {urlField}
+          {!googleMeet && urlField}
           <input type="hidden" name="is_group_meeting" value="on" />
           <input type="hidden" name="visibility" value="details" />
+          {deliveryOptions}
           <p className="text-xs text-muted-foreground">
-            Todo el equipo verá el título y las notas, y la reunión aparecerá en el calendario
-            compartido.
+            Todo el equipo verá el título y las notas. Elige al menos una forma de avisar.
           </p>
         </>
       ) : (
@@ -182,11 +218,12 @@ export function EntryForm({
         />
         <span>
           Reunión del grupo{" "}
-          <span className="text-muted-foreground">(aparece en el calendario compartido)</span>
+          <span className="text-muted-foreground">(se avisa al equipo por correo y/o calendario compartido)</span>
         </span>
       </label>
       )}
-      {groupMeeting && urlField}
+      {groupMeeting && !googleMeet && urlField}
+      {groupMeeting && deliveryOptions}
       <fieldset className="flex flex-col gap-1.5" disabled={groupMeeting}>
         <legend className="mb-1 text-sm font-medium">¿Qué ven los demás?</legend>
         <label className="flex items-center gap-2 text-sm">

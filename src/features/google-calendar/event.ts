@@ -55,14 +55,18 @@ export function buildEventBody(
 export type SyncAction = "create" | "update" | "delete" | "none";
 
 // What to do in Google given the entry's state after a save. A group meeting
-// without an event (new, turned on, or a previous Google failure) creates one.
+// that sends invitations creates its event when it has none (new, switched on,
+// or a previous Google failure) and updates it otherwise; switching
+// invitations off, or turning the flag off, cancels the event.
 export function planSync({
   isGroupMeeting,
+  sendInvites,
   googleEventId,
 }: {
   isGroupMeeting: boolean;
+  sendInvites: boolean;
   googleEventId: string | null;
 }): SyncAction {
-  if (isGroupMeeting) return googleEventId ? "update" : "create";
+  if (isGroupMeeting && sendInvites) return googleEventId ? "update" : "create";
   return googleEventId ? "delete" : "none";
 }

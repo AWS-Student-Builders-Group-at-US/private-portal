@@ -21,10 +21,12 @@ export function MyEntries({
   entries,
   defaultDate,
   canSchedule = false,
+  googleMeet = false,
 }: {
   entries: CalendarEntry[];
   defaultDate: string;
   canSchedule?: boolean;
+  googleMeet?: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const close = useCallback(() => setAdding(false), []);
@@ -47,6 +49,7 @@ export function MyEntries({
           title="Nueva entrada en tu calendario"
           submitLabel="Guardar entrada"
           canSchedule={canSchedule}
+          googleMeet={googleMeet}
           onDone={close}
           onCancel={close}
         />
@@ -59,7 +62,7 @@ export function MyEntries({
       ) : (
         <ShowMore limit={ENTRIES_SHOWN} noun="entradas" className="divide-y rounded-lg border">
           {entries.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} canSchedule={canSchedule} />
+            <EntryRow key={entry.id} entry={entry} canSchedule={canSchedule} googleMeet={googleMeet} />
           ))}
         </ShowMore>
       )}
@@ -85,11 +88,13 @@ export function EntryRow({
   author,
   meetingOnly = false,
   canSchedule = false,
+  googleMeet = false,
 }: {
   entry: CalendarEntry;
   author?: string;
   meetingOnly?: boolean;
   canSchedule?: boolean;
+  googleMeet?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +113,7 @@ export function EntryRow({
           submitLabel="Guardar cambios"
           meetingOnly={meetingOnly}
           canSchedule={canSchedule}
+          googleMeet={googleMeet}
           onDone={close}
           onCancel={close}
         />

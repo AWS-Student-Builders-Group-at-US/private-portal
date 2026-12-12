@@ -17,6 +17,7 @@ import { isValidIsoDate, madridToday } from "@/features/availability/dates";
 import { getMyWeek, getTeamWeek } from "@/features/availability/queries";
 import { weekStart } from "@/features/availability/slots";
 import { getCurrentMember } from "@/lib/auth/member";
+import { readGoogleCalendarConfig } from "@/features/google-calendar/config";
 
 export default async function CalendarPage({
   searchParams,
@@ -84,6 +85,7 @@ async function MySection({
   today: string;
 }) {
   const member = await getCurrentMember();
+  const googleMeet = readGoogleCalendarConfig(process.env) !== null;
   const [week, feeds, canSchedule] = await Promise.all([
     getMyWeek(member.email, monday),
     listMyFeeds(),
@@ -116,6 +118,7 @@ async function MySection({
           entries={week.entries}
           defaultDate={week.dates.includes(today) ? today : monday}
           canSchedule={canSchedule}
+          googleMeet={googleMeet}
         />
       </section>
       <MyCalendars feeds={feeds} />
@@ -132,6 +135,7 @@ async function TeamSection({
   thisMonday: string;
   today: string;
 }) {
+  const googleMeet = readGoogleCalendarConfig(process.env) !== null;
   const [week, exportUrl, canSchedule, lastMeetingUrl] = await Promise.all([
     getTeamWeek(monday),
     getMyExportUrl(),
@@ -158,6 +162,7 @@ async function TeamSection({
         defaultDate={week.dates.includes(today) ? today : monday}
         canSchedule={canSchedule}
         defaultMeetingUrl={lastMeetingUrl}
+        googleMeet={googleMeet}
       />
       <TeamView key={monday} week={week} today={today} />
       <SharedCalendarLink url={exportUrl} />
